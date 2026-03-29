@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - Learning{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-3">
+        <div class="card sticky-top" style="top: 20px; max-height: calc(100vh - 100px); overflow-y: auto;">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Course Content</h5>
+            </div>
+            <div class="accordion accordion-flush" id="courseModules">
+                {% for module in course.modules.all %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" 
+                                type="button" data-bs-toggle="collapse" data-bs-target="#m{{ module.id }}">
+                            {{ module.title }}
+                        </button>
+                    </h2>
+                    <div id="m{{ module.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}">
+                        <div class="accordion-body p-0">
+                            <ul class="list-group list-group-flush">
+                                {% for lesson in module.lessons.all %}
+                                <li class="list-group-item lesson-item {% if lesson.id == current_lesson.id %}active{% endif %}" 
+                                    data-lesson-id="{{ lesson.id }}">
+                                    <a href="?lesson={{ lesson.id }}" class="text-decoration-none {% if lesson.id == current_lesson.id %}text-white{% endif %}">
+                                        <div class="d-flex align-items-center">
+                                            {% if lesson.id in completed_lessons %}
+                                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                            {% else %}
+                                            <i class="bi bi-play-circle me-2"></i>
+                                            {% endif %}
+                                            <span>{{ lesson.title }}</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-9">
+        <div class="card">
+            {% if current_lesson %}
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">{{ current_lesson.title }}</h4>
+                <div>
+                    {% if prev_lesson %}
+                    <a href="?lesson={{ prev_lesson.id }}" class="btn btn-outline-primary">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                    {% endif %}
+                    {% if next_lesson %}
+                    <a href="?lesson={{ next_lesson.id }}" class="btn btn-primary">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                {% if current_lesson.video_url %}
+                <div class="ratio ratio-16x9 mb-4">
+                    <iframe src="{{ current_lesson.video_url }}" allowfullscreen></iframe>
+                </div>
+                {% endif %}
+                
+                <div class="lesson-content">
+                    {{ current_lesson.content|safe|default:"<p>Lesson content will be added soon.</p>" }}
+                </div>
+                
+                {% if current_lesson.attachments %}
+                <hr>
+                <h5><i class="bi bi-paperclip"></i> Resources</h5>
+                <ul class="list-group">
+                    {% for attachment in current_lesson.attachments.all %}
+                    <li class="list-group-item">
+                        <a href="{{ attachment.file.url }}" download>
+                            <i class="bi bi-download"></i> {{ attachment.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                {% if current_lesson %}
+                <form method="post" action="{% url 'complete_lesson' course.id current_lesson.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="time_spent" id="timeSpentInput" value="0">
+                    <button type="submit" class="btn btn-success btn-lg" {% if current_lesson.id in completed_lessons %}disabled{% endif %}>
+                        {% if current_lesson.id in completed_lessons %}
+                        <i class="bi bi-check-circle"></i> Completed
+                        {% else %}
+                        <i class="bi bi-check-circle"></i> Mark as Complete
+                        {% endif %}
+                    </button>
+                </form>
+                {% else %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i> No lessons available for this course yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="progress mt-4" style="height: 25px;">
+            <div class="progress-bar bg-success" style="width: {{ progress }}%">
+                {{ progress }}% Complete
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No lessons available for this course yet.
+        </div>
+        {% endif %}
+    </div>
+</div>
+<script>
+    (function () {
+        const input = document.getElementById('timeSpentInput');
+        if (!input) return;
+        const startedAt = Date.now();
+
+        const updateTime = function () {
+            const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+            input.value = String(elapsed);
+        };
+
+        // Ensure value is present when the POST request is submitted.
+        document.addEventListener('submit', function () {
+            updateTime();
+        });
+
+        // Also update if the user closes/reloads.
+        window.addEventListener('beforeunload', function () {
+            updateTime();
+        });
+    })();
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

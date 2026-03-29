@@ -1,0 +1,389 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .stat-card {
+        border-radius: 8px;
+        padding: 20px;
+        border: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stat-card h6 {
+        font-weight: 600;
+        color: rgba(0, 0, 0, 0.6);
+        font-size: 0.875rem;
+        margin-bottom: 10px;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 10px 0;
+    }
+    
+    .stat-card.info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .stat-card.success {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .stat-card.warning {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+    
+    .stat-card.danger {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+    }
+    
+    .quick-action-btn {
+        transition: all 0.3s ease;
+        padding: 12px 16px;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+    
+    .quick-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+</style>
+
+<!-- Welcome Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card bg-light border-0" style="border-radius: 10px;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-1"><i class="bi bi-speedometer2"></i> Welcome back, Admin!</h2>
+                        <p class="text-muted mb-0">You have full control over the e-learning platform. Monitor courses, manage users, and track analytics.</p>
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted d-block">
+                            <i class="bi bi-calendar-event"></i> 
+                            {{ "now"|date:"l, M d, Y" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Performance Indicators -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card info h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6><i class="bi bi-people"></i> Total Users</h6>
+                    <div class="stat-value">{{ stats.total_users }}</div>
+                    <small class="text-white-50">{{ stats.new_users }} new this month</small>
+                </div>
+                <div style="font-size: 2.5rem; opacity: 0.3;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card success h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6><i class="bi bi-book"></i> Published Courses</h6>
+                    <div class="stat-value">{{ stats.published_courses }}</div>
+                    <small class="text-white-50">{{ stats.total_courses }} total</small>
+                </div>
+                <div style="font-size: 2.5rem; opacity: 0.3;">
+                    <i class="bi bi-book-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card warning h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6><i class="bi bi-file-text"></i> Total Enrollments</h6>
+                    <div class="stat-value">{{ stats.total_enrollments }}</div>
+                    <small class="text-white-50">{{ stats.active_enrollments }} active</small>
+                </div>
+                <div style="font-size: 2.5rem; opacity: 0.3;">
+                    <i class="bi bi-file-text-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="card stat-card danger h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6><i class="bi bi-percent"></i> Completion Rate</h6>
+                    <div class="stat-value">{{ stats.avg_completion_rate }}%</div>
+                    <small class="text-white-50">Average across all courses</small>
+                </div>
+                <div style="font-size: 2.5rem; opacity: 0.3;">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats & Actions -->
+<div class="row g-4 mb-4">
+    <!-- User Statistics -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0"><i class="bi bi-pie-chart"></i> User Distribution</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div style="font-size: 2rem; color: #667eea;">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <h5 class="mt-2 mb-1">{{ stats.total_students }}</h5>
+                        <small class="text-muted">Students</small>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div style="font-size: 2rem; color: #f093fb;">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <h5 class="mt-2 mb-1">{{ stats.total_instructors }}</h5>
+                        <small class="text-muted">Instructors</small>
+                    </div>
+                </div>
+                <div class="text-center mt-3 pt-3 border-top">
+                    <small class="text-muted">
+                        <strong>{{ stats.total_users }}</strong> total users across the platform
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'add_course' %}" class="btn btn-primary quick-action-btn">
+                        <i class="bi bi-plus-circle"></i> Add New Course
+                    </a>
+                    <a href="{% url 'manage_courses' %}" class="btn btn-outline-primary quick-action-btn">
+                        <i class="bi bi-book-fill"></i> Manage Courses
+                    </a>
+                    <a href="{% url 'add_enrollment' %}" class="btn btn-success quick-action-btn">
+                        <i class="bi bi-person-plus"></i> Enroll Student
+                    </a>
+                    <a href="{% url 'manage_users' %}" class="btn btn-outline-success quick-action-btn">
+                        <i class="bi bi-people-fill"></i> Manage Users
+                    </a>
+                    <a href="{% url 'course_analytics' %}" class="btn btn-warning quick-action-btn">
+                        <i class="bi bi-graph-up"></i> View Analytics
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="row g-4">
+    <!-- Top Courses -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-award"></i> Top Courses by Enrollment</h6>
+                <a href="{% url 'course_analytics' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Course Name</th>
+                            <th>Instructor</th>
+                            <th>Enrollments</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in top_courses %}
+                        <tr>
+                            <td>
+                                <strong>{{ course.title }}</strong>
+                            </td>
+                            <td>
+                                <small>{{ course.instructor.full_name|default:"N/A" }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ course.enrollment_count }}</span>
+                            </td>
+                            <td>
+                                {% if course.status == 'published' %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Published</span>
+                                {% elif course.status == 'draft' %}
+                                    <span class="badge bg-warning"><i class="bi bi-pencil"></i> Draft</span>
+                                {% else %}
+                                    <span class="badge bg-secondary"><i class="bi bi-archive"></i> Archived</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'edit_course' course.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox"></i> No courses yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if top_courses %}
+            <div class="card-footer bg-light border-top">
+                <a href="{% url 'manage_courses' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-arrow-right"></i> View All Courses
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Activity Panel -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0"><i class="bi bi-clock-history"></i> Recent Activity</h6>
+            </div>
+            <div style="max-height: 500px; overflow-y: auto;">
+                <div class="list-group list-group-flush">
+                    {% for activity in recent_activities %}
+                    <div class="list-group-item px-3 py-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold small">
+                                    {% if activity.activity_type == 'enrollment' %}
+                                        <i class="bi bi-file-text text-primary"></i> Enrollment
+                                    {% elif activity.activity_type == 'completion' %}
+                                        <i class="bi bi-check-circle text-success"></i> Completion
+                                    {% elif activity.activity_type == 'login' %}
+                                        <i class="bi bi-box-arrow-in-right text-info"></i> Login
+                                    {% else %}
+                                        <i class="bi bi-circle"></i> {{ activity.activity_type|title }}
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted d-block mt-1">
+                                    {{ activity.user.email|truncatewords:2 }}
+                                </small>
+                                <small class="text-muted">
+                                    {{ activity.created_at|timesince }} ago
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-3 text-center text-muted">
+                        <i class="bi bi-inbox"></i> No recent activities
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer bg-light border-top">
+                <a href="{% url 'activity_log' %}" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="bi bi-arrow-right"></i> View Activity Log
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Analytics -->
+<div class="row g-4 mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-graph-up"></i> Platform Analytics</h6>
+                    <div>
+                        <a href="{% url 'course_analytics' %}" class="btn btn-sm btn-outline-primary me-2">
+                            Courses
+                        </a>
+                        <a href="{% url 'user_analytics' %}" class="btn btn-sm btn-outline-primary">
+                            Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <h3 class="text-primary mb-1">{{ stats.total_courses }}</h3>
+                            <small class="text-muted">Total Courses</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <h3 class="text-success mb-1">{{ stats.total_enrollments }}</h3>
+                            <small class="text-muted">Total Enrollments</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <h3 class="text-info mb-1">{{ stats.active_enrollments }}</h3>
+                            <small class="text-muted">Active Learners</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <h3 class="text-warning mb-1">{{ stats.avg_completion_rate }}%</h3>
+                            <small class="text-muted">Completion Rate</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-light border-top">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        Last updated: 
+                        <strong>{% now "g:i A M d, Y" %}</strong>
+                    </small>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

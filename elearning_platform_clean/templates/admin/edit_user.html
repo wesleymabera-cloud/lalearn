@@ -1,0 +1,141 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{% url 'manage_users' %}" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Back to Users
+    </a>
+    <h1><i class="bi bi-pencil"></i> Edit User</h1>
+    <p>{{ user.email }}</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <strong>User Details</strong>
+            </div>
+            <form method="POST" class="card-body">
+                {% csrf_token %}
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="first_name" name="first_name" 
+                               value="{{ user.first_name }}">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="last_name" name="last_name" 
+                               value="{{ user.last_name }}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                           value="{{ user.email }}" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="role" class="form-label">Role</label>
+                        <select class="form-select" id="role" name="role" required>
+                            {% for value, label in roles %}
+                                <option value="{{ value }}" {% if user.role == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Status</label>
+                        <div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
+                                       {% if user.is_active %}checked{% endif %}>
+                                <label class="form-check-label" for="is_active">
+                                    Account Active
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_staff" name="is_staff" 
+                                       {% if user.is_staff %}checked{% endif %}>
+                                <label class="form-check-label" for="is_staff">
+                                    Staff Member
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'manage_users' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>Account Information</strong>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted">Username</small>
+                    <p class="mb-0"><code>{{ user.username }}</code></p>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted">Joined</small>
+                    <p class="mb-0">{{ user.created_at|date:"M d, Y" }}</p>
+                </div>
+                <div class="mb-0">
+                    <small class="text-muted">Last Updated</small>
+                    <p class="mb-0">{{ user.updated_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <strong>User Status</strong>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">Account Status</small>
+                    {% if user.is_active %}
+                        <div class="badge bg-success">Active</div>
+                    {% else %}
+                        <div class="badge bg-warning">Inactive</div>
+                    {% endif %}
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Role</small>
+                    {% if user.role == 'admin' %}
+                        <div class="badge bg-danger">Admin</div>
+                    {% elif user.role == 'instructor' %}
+                        <div class="badge bg-primary">Instructor</div>
+                    {% else %}
+                        <div class="badge bg-secondary">Student</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <small class="text-muted">Enrollments</small>
+                    <p class="mb-0"><strong>{{ user.enrollments.count }}</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

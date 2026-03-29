@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Assistant - E-Learning{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-robot"></i> AI Learning Assistant</h4>
+            </div>
+            <div class="card-body chat-container" id="chatContainer" style="height: 500px; overflow-y: auto;">
+                <div class="welcome-message text-center py-5">
+                    <i class="bi bi-robot display-1 text-primary"></i>
+                    <h4 class="mt-3">Hello! I'm your AI Learning Assistant</h4>
+                    <p class="text-muted">I can help you with:</p>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-check-circle text-success"></i> Course recommendations</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Learning progress tracking</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Answering your questions</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Study tips and resources</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-footer">
+                <form id="chatForm" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="text" class="form-control" id="messageInput" 
+                           placeholder="Type your message..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </form>
+                <div id="errorAlert" class="alert alert-danger mt-2" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary quick-action" data-message="What courses do you recommend?">
+                        Course Recommendations
+                    </button>
+                    <button class="btn btn-outline-primary quick-action" data-message="What is my learning progress?">
+                        My Progress
+                    </button>
+                    <button class="btn btn-outline-primary quick-action" data-message="Generate 5 online learning links for me">
+                        Online Resources
+                    </button>
+                    <button class="btn btn-outline-primary quick-action" data-message="Help me with my studies">
+                        Study Help
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Get CSRF token from cookie
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const chatContainer = document.getElementById('chatContainer');
+const chatForm = document.getElementById('chatForm');
+const messageInput = document.getElementById('messageInput');
+const errorAlert = document.getElementById('errorAlert');
+let sessionId = null;
+const csrftoken = getCookie('csrftoken');
+
+function addMessage(content, isUser) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${isUser ? 'user-message' : 'assistant-message'} mb-3`;
+    messageDiv.innerHTML = `
+        <div class="d-flex ${isUser ? 'justify-content-end' : 'justify-content-start'}">
+            <div class="message-bubble ${isUser ? 'bg-primary text-white' : 'bg-light'} p-3 rounded" style="max-width: 80%; word-wrap: break-word;">
+                ${content}
+            </div>
+        </div>
+    `;
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function showTyping() {
+    const typingDiv = document.createElement('div');
+    typingDiv.id = 'typing';
+    typingDiv.className = 'message assistant-message mb-3';
+    typingDiv.innerHTML = `
+        <div class="d-flex justify-content-start">
+            <div class="message-bubble bg-light p-3 rounded">
+                <span class="typing-indicator">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </span>
+            </div>
+        </div>
+    `;
+    chatContainer.appendChild(typingDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function hideTyping() {
+    const typing = document.getElementById('typing');
+    if (typing) typing.remove();
+}
+
+function showError(message) {
+    errorAlert.textContent = message;
+    errorAlert.style.display = 'block';
+    setTimeout(() => {
+        errorAlert.style.display = 'none';
+    }, 5000);
+}
+
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = messageInput.value.trim();
+    if (!message) return;
+    
+    // Remove welcome message
+    const welcome = chatContainer.querySelector('.welcome-message');
+    if (welcome) welcome.remove();
+    
+    addMessage(message, true);
+    messageInput.value = '';
+    
+    showTyping();
+    
+    try {
+        const response = await fetch('/api/chatbot/chat/chat/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+            },
+            body: JSON.stringify({
+                message: message,
+                session_id: sessionId
+            }),
+            credentials: 'include'
+        });
+        
+        if (!response.ok) {
+            throw new Error(`Server error: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        hideTyping();
+        
+        if (data.response) {
+            sessionId = data.session_id;
+            // Convert markdown-style formatting to HTML
+            let formattedResponse = data.response
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/__(.*?)__/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+            addMessage(formattedResponse, false);
+        } else {
+            addMessage('Sorry, I encountered an error. Please try again.', false);
+        }
+    } catch (error) {
+        hideTyping();
+        console.error('Chat error:', error);
+        addMessage('Sorry, I encountered an error. Please try again.', false);
+        showError(`Error: ${error.message}`);
+    }
+});
+
+document.querySelectorAll('.quick-action').forEach(btn => {
+    btn.addEventListener('click', () => {
+        messageInput.value = btn.dataset.message;
+        chatForm.dispatchEvent(new Event('submit'));
+    });
+});
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

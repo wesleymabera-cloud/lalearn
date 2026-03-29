@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}My Learning - E-Learning{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-journal-text"></i> My Learning</h1>
+        <p class="text-muted">Track your enrolled courses and learning progress</p>
+    </div>
+</div>
+
+<div class="row">
+    {% if enrollments %}
+    {% for enrollment in enrollments %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            {% if enrollment.course.thumbnail %}
+            <img src="{{ enrollment.course.thumbnail.url }}" class="card-img-top" alt="{{ enrollment.course.title }}" style="height: 150px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                <i class="bi bi-book fs-1 text-white"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ enrollment.course.title }}</h5>
+                <p class="card-text text-muted small">{{ enrollment.course.description|truncatewords:15 }}</p>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Progress</span>
+                        <span>{{ enrollment.progress_percentage }}%</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-success" style="width: {{ enrollment.progress_percentage }}%"></div>
+                    </div>
+                </div>
+                
+                <p class="small mb-0">
+                    {% if enrollment.completed %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Completed</span>
+                    {% else %}
+                    <span class="badge bg-warning"><i class="bi bi-hourglass-split"></i> In Progress</span>
+                    {% endif %}
+                    <span class="text-muted ms-2">Enrolled: {{ enrollment.enrolled_at|date:"M d, Y" }}</span>
+                </p>
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'learn_course' enrollment.course.id %}" class="btn btn-primary w-100">
+                    {% if enrollment.completed %}Review{% else %}Continue Learning{% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="col">
+        <div class="text-center py-5">
+            <i class="bi bi-journal-x display-1 text-muted"></i>
+            <h4 class="mt-3">No courses yet</h4>
+            <p class="text-muted">You haven't enrolled in any courses.</p>
+            <a href="{% url 'course_list' %}" class="btn btn-primary">Browse Courses</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

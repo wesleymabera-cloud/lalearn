@@ -1,0 +1,120 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Activity Log{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-clock-history"></i> Activity Log</h1>
+        <p>View all user activities in the platform</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <select class="form-select" name="user_id">
+                    <option value="">All Users</option>
+                    {% for u in users %}
+                        <option value="{{ u.id }}" {% if request.GET.user_id|stringformat:'s' == u.id|stringformat:'s' %}selected{% endif %}>
+                            {{ u.email }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="activity_type">
+                    <option value="">All Activities</option>
+                    {% for type in activity_types %}
+                        <option value="{{ type }}" {% if request.GET.activity_type == type %}selected{% endif %}>
+                            {{ type|title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'activity_log' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-clockwise"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Activities Table -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Activity Type</th>
+                    <th>Description</th>
+                    <th>Metadata</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for activity in activities %}
+                <tr>
+                    <td>
+                        <small class="text-muted">
+                            {{ activity.created_at|date:"M d, Y H:i:s" }}
+                        </small>
+                    </td>
+                    <td>
+                        <strong>{{ activity.user.email }}</strong>
+                        <br>
+                        <small class="text-muted">{{ activity.user.full_name|default:activity.user.username }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-primary">
+                            {% if activity.activity_type == 'enrollment' %}
+                                <i class="bi bi-file-text"></i> Enrollment
+                            {% elif activity.activity_type == 'completion' %}
+                                <i class="bi bi-check-circle"></i> Completion
+                            {% elif activity.activity_type == 'login' %}
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            {% elif activity.activity_type == 'page_view' %}
+                                <i class="bi bi-eye"></i> Page View
+                            {% else %}
+                                {{ activity.activity_type }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>{{ activity.description }}</td>
+                    <td>
+                        {% if activity.metadata %}
+                            <small class="text-muted">
+                                {% for key, value in activity.metadata.items %}
+                                    <strong>{{ key }}:</strong> {{ value }}<br>
+                                {% endfor %}
+                            </small>
+                        {% else %}
+                            <small class="text-muted">-</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox"></i> No activities found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

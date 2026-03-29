@@ -1,0 +1,86 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Course Analytics{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-graph-up-arrow"></i> Course Analytics</h1>
+        <p>Detailed statistics for all courses</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<!-- Analytics Table -->
+<div class="card">
+    <div class="card-header">
+        <strong>Course Performance Metrics</strong>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Course Name</th>
+                    <th>Instructor</th>
+                    <th>Total Enrollments</th>
+                    <th>Completed</th>
+                    <th>Completion Rate</th>
+                    <th>Avg Rating</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>
+                        <strong>{{ course.title }}</strong>
+                        <br>
+                        <small class="text-muted">{{ course.description|truncatewords:15 }}</small>
+                    </td>
+                    <td>{{ course.instructor.full_name|default:"N/A" }}</td>
+                    <td>
+                        <span class="badge bg-info">{{ course.enrollment_count }}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-success">{{ course.completion_count }}</span>
+                    </td>
+                    <td>
+                        {% if course.enrollment_count > 0 %}
+                            {% widthratio course.completion_count course.enrollment_count 100 %}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if course.avg_rating %}
+                            <i class="bi bi-star-fill text-warning"></i>
+                            {{ course.avg_rating|floatformat:"1" }}/5
+                        {% else %}
+                            <small class="text-muted">No ratings</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if course.status == 'published' %}
+                            <span class="badge bg-success">Published</span>
+                        {% elif course.status == 'draft' %}
+                            <span class="badge bg-warning">Draft</span>
+                        {% else %}
+                            <span class="badge bg-dark">Archived</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox"></i> No courses found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

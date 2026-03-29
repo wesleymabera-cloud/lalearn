@@ -1,0 +1,146 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Edit Course{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{% url 'manage_courses' %}" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Back to Courses
+    </a>
+    <h1><i class="bi bi-pencil"></i> Edit Course</h1>
+    <p>{{ course.title }}</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <strong>Course Details</strong>
+            </div>
+            <form method="POST" class="card-body">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="title" class="form-label">Course Title</label>
+                    <input type="text" class="form-control" id="title" name="title" 
+                           value="{{ course.title }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" 
+                              rows="5" required>{{ course.description }}</textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="difficulty" class="form-label">Difficulty Level</label>
+                        <select class="form-select" id="difficulty" name="difficulty" required>
+                            {% for value, label in difficulties %}
+                                <option value="{{ value }}" {% if course.difficulty == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            {% for value, label in statuses %}
+                                <option value="{{ value }}" {% if course.status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_free" name="is_free" 
+                                   {% if course.is_free %}checked{% endif %}>
+                            <label class="form-check-label" for="is_free">
+                                Free Course
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="certificate_enabled" 
+                                   name="certificate_enabled" {% if course.certificate_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="certificate_enabled">
+                                Certificate Enabled
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                {% if not course.is_free %}
+                <div class="mb-3">
+                    <label for="price" class="form-label">Price ($)</label>
+                    <input type="number" class="form-control" id="price" name="price" 
+                           value="{{ course.price }}" step="0.01">
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'manage_courses' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>Course Statistics</strong>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted">Total Enrollments</small>
+                    <h4 class="mb-0">{{ course.enrollment_count }}</h4>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted">Total Modules</small>
+                    <h4 class="mb-0">{{ course.total_modules }}</h4>
+                </div>
+                <div class="mb-0">
+                    <small class="text-muted">Total Lessons</small>
+                    <h4 class="mb-0">{{ course.total_lessons }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <strong>Course Info</strong>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">Created</small>
+                    <p class="mb-0">{{ course.created_at|date:"M d, Y" }}</p>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Last Updated</small>
+                    <p class="mb-0">{{ course.updated_at|date:"M d, Y H:i" }}</p>
+                </div>
+                {% if course.instructor %}
+                <div>
+                    <small class="text-muted">Instructor</small>
+                    <p class="mb-0">{{ course.instructor.full_name }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

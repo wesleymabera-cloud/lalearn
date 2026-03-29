@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Django / local data
+*.sqlite3
+elearning_platform_clean/staticfiles/
+elearning_platform_clean/media/
+
+# Env and secrets
+.env
+.env.*

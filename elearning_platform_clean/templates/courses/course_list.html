@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - E-Learning{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-book"></i> All Courses</h1>
+        <p class="text-muted">Discover and enroll in courses to enhance your skills</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <input type="text" class="form-control" id="searchInput" placeholder="Search courses...">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" id="categoryFilter">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" id="difficultyFilter">
+            <option value="">All Levels</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+        </select>
+    </div>
+</div>
+
+<div class="row" id="courseGrid">
+    {% for course in courses %}
+    <div class="col-md-4 mb-4 course-card" data-difficulty="{{ course.difficulty }}" data-category="{{ course.category.id }}">
+        <div class="card h-100">
+            {% if course.thumbnail %}
+            <img src="{{ course.thumbnail.url }}" class="card-img-top" alt="{{ course.title }}" style="height: 150px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                <i class="bi bi-book fs-1 text-white"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <span class="badge bg-{{ course.difficulty|lower }} mb-2">{{ course.get_difficulty_display }}</span>
+                <h5 class="card-title">{{ course.title }}</h5>
+                <p class="card-text text-muted">{{ course.description|truncatewords:15 }}</p>
+                <p class="small"><i class="bi bi-person"></i> {{ course.instructor.get_full_name|default:course.instructor.email }}</p>
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'course_detail' course.id %}" class="btn btn-primary w-100">View Course</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col">
+        <p class="text-muted">No courses available.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('searchInput').addEventListener('input', filterCourses);
+document.getElementById('categoryFilter').addEventListener('change', filterCourses);
+document.getElementById('difficultyFilter').addEventListener('change', filterCourses);
+
+function filterCourses() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const category = document.getElementById('categoryFilter').value;
+    const difficulty = document.getElementById('difficultyFilter').value;
+    
+    document.querySelectorAll('.course-card').forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        const cardDifficulty = card.dataset.difficulty;
+        const cardCategory = card.dataset.category;
+        
+        let show = true;
+        if (search && !title.includes(search)) show = false;
+        if (difficulty && cardDifficulty !== difficulty) show = false;
+        if (category && cardCategory !== category) show = false;
+        
+        card.style.display = show ? 'block' : 'none';
+    });
+}
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - E-Learning{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Courses</a></li>
+        <li class="breadcrumb-item active">{{ course.title }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            {% if course.thumbnail %}
+            <img src="{{ course.thumbnail.url }}" class="card-img-top" alt="{{ course.title }}" style="height: 300px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <div class="d-flex gap-2 mb-3">
+                    <span class="badge bg-primary">{{ course.get_difficulty_display }}</span>
+                    <span class="badge bg-secondary">{{ course.category.name }}</span>
+                    {% if course.price == 0 %}
+                    <span class="badge bg-success">Free</span>
+                    {% else %}
+                    <span class="badge bg-warning">${{ course.price }}</span>
+                    {% endif %}
+                </div>
+                
+                <h1>{{ course.title }}</h1>
+                <p class="lead">{{ course.description }}</p>
+                
+                <hr>
+                
+                <h5>What you'll learn</h5>
+                <p>{{ course.objectives|default:"Master the concepts covered in this comprehensive course." }}</p>
+                
+                <h5 class="mt-4">Requirements</h5>
+                <p>{{ course.prerequisites|default:"No prior knowledge required." }}</p>
+                
+                <div class="d-flex align-items-center mt-4">
+                    <img src="{% if course.instructor.avatar %}{{ course.instructor.avatar.url }}{% else %}https://via.placeholder.com/50{% endif %}" 
+                         alt="{{ course.instructor.get_full_name }}" 
+                         class="rounded-circle me-3" width="50" height="50">
+                    <div>
+                        <h6 class="mb-0">{{ course.instructor.get_full_name|default:course.instructor.email }}</h6>
+                        <small class="text-muted">Instructor</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-list-ul"></i> Course Content</h4>
+            </div>
+            <div class="card-body">
+                {% for module in course.modules.all %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" 
+                                type="button" data-bs-toggle="collapse" data-bs-target="#module{{ module.id }}">
+                            {{ module.title }}
+                            <span class="ms-auto badge bg-secondary">{{ module.lessons.count }} lessons</span>
+                        </button>
+                    </h2>
+                    <div id="module{{ module.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}">
+                        <div class="accordion-body">
+                            <ul class="list-group list-group-flush">
+                                {% for lesson in module.lessons.all %}
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span><i class="bi bi-play-circle"></i> {{ lesson.title }}</span>
+                                    <small class="text-muted">{{ lesson.duration }} min</small>
+                                </li>
+                                {% empty %}
+                                <li class="list-group-item text-muted">No lessons yet</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">Course content will be added soon.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-body text-center">
+                {% if is_enrolled %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i> You are enrolled!
+                </div>
+                <div class="mb-3">
+                    <strong>Progress:</strong>
+                    <div class="progress mt-2">
+                        <div class="progress-bar" style="width: {{ progress }}%">{{ progress }}%</div>
+                    </div>
+                </div>
+                <a href="{% url 'learn_course' course.id %}" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-play-fill"></i> Continue Learning
+                </a>
+                {% else %}
+                <form method="post" action="{% url 'enroll_course' course.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                        <i class="bi bi-plus-circle"></i> Enroll Now
+                    </button>
+                </form>
+                {% endif %}
+                
+                <hr>
+                
+                <ul class="list-unstyled text-start">
+                    <li class="mb-2"><i class="bi bi-clock"></i> Duration: {{ course.duration_hours|default:"Self-paced" }} hours</li>
+                    <li class="mb-2"><i class="bi bi-bar-chart"></i> Level: {{ course.get_difficulty_display }}</li>
+                    <li class="mb-2"><i class="bi bi-people"></i> Students: {{ course.enrollments.count }}</li>
+                    <li class="mb-2"><i class="bi bi-star"></i> Rating: {{ course.average_rating|default:"N/A" }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

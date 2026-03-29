@@ -1,0 +1,192 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Edit Enrollment{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-pencil-square"></i> Edit Enrollment</h1>
+        <p>Update enrollment details and status</p>
+    </div>
+    <a href="{% url 'manage_enrollments' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Enrollments
+    </a>
+</div>
+
+<!-- Edit Enrollment Form -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Enrollment Information -->
+                    <div class="mb-4">
+                        <h5 class="mb-3"><i class="bi bi-info-circle"></i> Enrollment Summary</h5>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted">Student</label>
+                                <p class="fw-bold">
+                                    <i class="bi bi-person-circle"></i>
+                                    {{ enrollment.user.full_name|default:enrollment.user.username }}
+                                </p>
+                                <small class="text-muted">{{ enrollment.user.email }}</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted">Course</label>
+                                <p class="fw-bold">
+                                    <i class="bi bi-book"></i>
+                                    {{ enrollment.course.title }}
+                                </p>
+                                <small class="text-muted">
+                                    Category: {{ enrollment.course.category.name|default:"Uncategorized" }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted">Enrolled Date</label>
+                                <p class="fw-bold">
+                                    <i class="bi bi-calendar"></i>
+                                    {{ enrollment.enrolled_at|date:"M d, Y" }}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted">Current Status</label>
+                                <p>
+                                    {% if enrollment.completed %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> Completed
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-primary">
+                                            <i class="bi bi-hourglass-split"></i> In Progress
+                                        </span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Status Update -->
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="completed" name="completed" 
+                                   {% if enrollment.completed %}checked{% endif %}>
+                            <label class="form-check-label" for="completed">
+                                <strong>Mark as Completed</strong>
+                            </label>
+                        </div>
+                        <small class="form-text text-muted d-block mt-2">
+                            Check this box to mark the enrollment as completed. The completion date will be set to today.
+                        </small>
+                    </div>
+                    
+                    {% if enrollment.completed and enrollment.completed_at %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Completed on:</strong> {{ enrollment.completed_at|date:"M d, Y at g:i A" }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Progress Information -->
+                    <div class="card bg-light mt-4 mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-bar-chart"></i> Student Progress</h6>
+                            
+                            {% with lesson_count=enrollment.lesson_progress.count %}
+                                {% with completed_lessons=enrollment.lesson_progress|dictsort:"completed"|length %}
+                                    <div class="mb-3">
+                                        <label class="form-label">Lessons Completed</label>
+                                        <div class="progress" style="height: 25px;">
+                                            {% if lesson_count > 0 %}
+                                                {% widthratio completed_lessons lesson_count 100 as progress_percent %}
+                                                <div class="progress-bar bg-success" role="progressbar" 
+                                                     style="width: {{ progress_percent }}%" 
+                                                     aria-valuenow="{{ progress_percent }}" 
+                                                     aria-valuemin="0" aria-valuemax="100">
+                                                    {{ completed_lessons }}/{{ lesson_count }}
+                                                </div>
+                                            {% else %}
+                                                <div class="progress-bar" role="progressbar" 
+                                                     style="width: 0%" aria-valuenow="0" 
+                                                     aria-valuemin="0" aria-valuemax="100">
+                                                    No lessons
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endwith %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Update Enrollment
+                        </button>
+                        <a href="{% url 'manage_enrollments' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <form method="POST" action="{% url 'remove_enrollment' enrollment.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to remove this enrollment?');">
+                                <i class="bi bi-trash"></i> Remove Enrollment
+                            </button>
+                        </form>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Help Sidebar -->
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-lightbulb"></i> Status Management</h5>
+                <p class="small">
+                    <strong>In Progress:</strong><br>
+                    Student is actively working on the course.
+                </p>
+                <p class="small">
+                    <strong>Completed:</strong><br>
+                    Student has finished all course requirements and lessons.
+                </p>
+                <hr>
+                <p class="small text-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Remove Enrollment:</strong><br>
+                    This action will permanently remove the student from the course and cannot be undone.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Course Details -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-book"></i> Course Details</h6>
+                <div class="mb-2">
+                    <small class="text-muted">Difficulty:</small><br>
+                    <strong class="badge bg-secondary">{{ enrollment.course.get_difficulty_display }}</strong>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Price:</small><br>
+                    <strong>${{ enrollment.course.price }}</strong>
+                </div>
+                <div>
+                    <small class="text-muted">Status:</small><br>
+                    <strong class="badge bg-info">{{ enrollment.course.get_status_display }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

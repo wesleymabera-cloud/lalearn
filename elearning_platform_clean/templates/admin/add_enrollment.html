@@ -1,0 +1,128 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Add Enrollment{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-person-plus-fill"></i> Enroll Student in Course</h1>
+        <p>Add a new student enrollment to a course</p>
+    </div>
+    <a href="{% url 'manage_enrollments' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Enrollments
+    </a>
+</div>
+
+<!-- Add Enrollment Form -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Student Selection -->
+                    <div class="mb-3">
+                        <label for="student_id" class="form-label">
+                            <i class="bi bi-person-circle"></i> Select Student <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select form-select-lg" id="student_id" name="student_id" required>
+                            <option value="">-- Choose a student --</option>
+                            {% for student in students %}
+                                <option value="{{ student.id }}">
+                                    {{ student.full_name|default:student.username }} 
+                                    ({{ student.email }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if students.count == 0 %}
+                            <div class="alert alert-info mt-2">
+                                <i class="bi bi-info-circle"></i> No students available. Please create a student account first.
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Course Selection -->
+                    <div class="mb-3">
+                        <label for="course_id" class="form-label">
+                            <i class="bi bi-book"></i> Select Course <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select form-select-lg" id="course_id" name="course_id" required>
+                            <option value="">-- Choose a course --</option>
+                            {% for course in courses %}
+                                <option value="{{ course.id }}">
+                                    {{ course.title }} 
+                                    ({{ course.category.name|default:"Uncategorized" }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if courses.count == 0 %}
+                            <div class="alert alert-info mt-2">
+                                <i class="bi bi-info-circle"></i> No published courses available. Please create and publish a course first.
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Info Box -->
+                    <div class="alert alert-light border" role="alert">
+                        <h6 class="alert-heading"><i class="bi bi-lightbulb"></i> Enrollment Information</h6>
+                        <ul class="mb-0 small">
+                            <li>Student will have immediate access to the selected course</li>
+                            <li>Enrollment date will be set to today</li>
+                            <li>You can edit the enrollment status later</li>
+                            <li>A duplicate enrollment cannot be created</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" {% if students.count == 0 or courses.count == 0 %}disabled{% endif %}>
+                            <i class="bi bi-check-circle"></i> Enroll Student
+                        </button>
+                        <a href="{% url 'manage_enrollments' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Help Sidebar -->
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-info-circle"></i> Enrollment Help</h5>
+                <p class="small">
+                    <strong>What does enrolling a student do?</strong><br>
+                    It gives the student access to the course and tracks their progress.
+                </p>
+                <p class="small">
+                    <strong>Can I enroll the same student twice?</strong><br>
+                    No, the system will prevent duplicate enrollments.
+                </p>
+                <p class="small">
+                    <strong>How to change enrollment status?</strong><br>
+                    Use the "Edit Enrollment" option from the enrollments list to mark as completed or in progress.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-bar-chart"></i> Quick Stats</h6>
+                <div class="mb-2">
+                    <small class="text-muted">Total Students:</small><br>
+                    <strong>{{ students.count }}</strong>
+                </div>
+                <div>
+                    <small class="text-muted">Published Courses:</small><br>
+                    <strong>{{ courses.count }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
